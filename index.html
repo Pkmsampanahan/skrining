@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Lembar Skrining & Pemeriksaan Kesehatan Puskesmas A4</title>
+    <style>
+        /* Pengaturan Cetak A4 */
+        @page {
+            size: A4 portrait;
+            margin: 5mm 5mm;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            padding: 10px;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* Area Tombol Aksi */
+        .action-bar {
+            max-width: 200mm;
+            margin: 0 auto 15px auto;
+            display: flex;
+            gap: 10px;
+            background: #fff;
+            padding: 10px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            font-size: 10pt;
+            font-weight: bold;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .btn-print { background-color: #007bff; }
+        .btn-print:hover { background-color: #0056b3; }
+        
+        .btn-pdf { background-color: #28a745; }
+        .btn-pdf:hover { background-color: #218838; }
+
+        /* Judul Halaman di Layar Browser */
+        .page-separator-title {
+            max-width: 200mm;
+            margin: 20px auto 10px auto;
+            font-size: 12pt;
+            font-weight: bold;
+            color: #555;
+            border-bottom: 2px solid #ccc;
+            padding-bottom: 5px;
+        }
+
+        /* Container Grid Utama (2 Kolom x 4 Baris) */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(4, 66mm);
+            gap: 4mm;
+            width: 100%;
+            max-width: 200mm;
+            margin: 0 auto;
+        }
+
+        /* Kartu Berukuran Tetap */
+        .card-skrining {
+            border: 1.5px solid #000;
+            padding: 6px 10px;
+            height: 66mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background-color: #fff;
+            overflow: hidden;
+        }
+
+        .header-title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 10.5pt;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Layout Baris Data */
+        .form-group {
+            width: 100%;
+            height: 3.5mm;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: flex-end;
+            font-size: 8.5pt;
+            line-height: 1;
+        }
+
+        /* Penyesuaian khusus baris Halaman 2 agar muat 9 baris fisik dengan aman */
+        .form-group-h2 {
+            width: 100%;
+            height: 3.2mm;
+            margin-bottom: 1.5px;
+            display: flex;
+            align-items: flex-end;
+            font-size: 8pt;
+            line-height: 1;
+        }
+
+        .label {
+            width: 90px;
+            font-weight: normal;
+            flex-shrink: 0;
+        }
+
+        .titik-dua {
+            width: 12px;
+            text-align: left;
+            flex-shrink: 0;
+        }
+
+        .value {
+            flex-grow: 1;
+            border-bottom: 1px dotted #666;
+            height: 100%;
+        }
+
+        .unit {
+            padding-left: 5px;
+            font-size: 8pt;
+            color: #000;
+            flex-shrink: 0;
+            min-width: 38px;
+            text-align: left;
+        }
+
+        /* Sub-section Pemeriksaan Fisik Halaman 1 */
+        .sub-section {
+            margin-top: 2px;
+            padding-left: 25px;
+        }
+        .sub-section .label { width: 95px; }
+
+        /* Sub-section Pemeriksaan Fisik Halaman 2 */
+        .sub-section-h2 {
+            margin-top: 1px;
+            padding-left: 10px;
+            width: 53%;
+            float: left;
+        }
+        .sub-section-h2 .label { width: 85px; }
+
+        /* Pembungkus Data Tengah Halaman 2 */
+        .h2-body-wrapper {
+            width: 100%;
+            display: flex;
+            gap: 5px;
+            align-items: flex-start;
+        }
+
+        /* Tabel Tarif Pelayanan Halaman 2 */
+        .table-tarif {
+            width: 47%;
+            border-collapse: collapse;
+            font-size: 7.5pt;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .table-tarif th, .table-tarif td {
+            border: 1px solid #000;
+            padding: 2px 4px;
+            text-align: left;
+            line-height: 1.1;
+        }
+        .table-tarif th {
+            font-weight: bold;
+            text-align: center;
+            background-color: #f2f2f2;
+        }
+        .text-right {
+            text-align: right !important;
+        }
+
+        /* Motto di Posisi Paling Bawah */
+        .motto {
+            font-size: 8pt;
+            font-weight: bold;
+            padding-top: 3px;
+            margin-top: 2px;
+            border-top: 1px dashed #000;
+            text-transform: uppercase;
+            width: 100%;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* Pengkondisian Otomatis Halaman Baru Saat Cetak */
+        .page-break {
+            page-break-before: always;
+        }
+
+        /* KONDISI SAAT DICETAK / PRINT / SIMPAN PDF */
+        @media print {
+            body {
+                background-color: #fff;
+                padding: 0;
+            }
+            .action-bar, .page-separator-title {
+                display: none !important;
+            }
+            .grid-container {
+                max-width: 100%;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOMBOL AKSI (Otomatis hilang saat dicetak/PDF) -->
+    <div class="action-bar">
+        <button class="btn btn-print" onclick="window.print()">🖨️ Cetak Semua Halaman</button>
+        <button class="btn btn-pdf" onclick="window.print()">💾 Simpan ke PDF</button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- HALAMAN 1: LEMBAR SKRINING                 -->
+    <!-- ========================================== -->
+    <div class="page-separator-title">HALAMAN 1: LEMBAR SKRINING KESEHATAN</div>
+    <div class="grid-container">
+        <script>
+            const jumlahKartuH1 = 8;
+            const kartuHtmlH1 = `
+            <div class="card-skrining">
+                <div>
+                    <div class="header-title">SKRINING</div>
+                    <div class="form-group"><div class="label">NAMA</div><div class="titik-dua">:</div><div class="value"></div></div>
+                    <div class="form-group"><div class="label">UMUR</div><div class="titik-dua">:</div><div class="value"></div><div class="unit">Thn</div></div>
+                    <div class="form-group"><div class="label">ALAMAT</div><div class="titik-dua">:</div><div class="value"></div></div>
+                    <div class="form-group"><div class="label">POLI</div><div class="titik-dua">:</div><div class="value"></div></div>
+                    <div class="form-group"><div class="label">TGL KUNJUNG</div><div class="titik-dua">:</div><div class="value"></div></div>
+
+                    <div class="sub-section">
+                        <div class="form-group"><div class="label">TINGGI BADAN</div><div class="titik-dua">:</div><div class="value"></div><div class="unit">cm</div></div>
+                        <div class="form-group"><div class="label">BERAT BADAN</div><div class="titik-dua">:</div><div class="value"></div><div class="unit">kg</div></div>
+                        <div class="form-group"><div class="label">LP</div><div class="titik-dua">:</div><div class="value"></div><div class="unit">cm</div></div>
+                        <div class="form-group"><div class="label">TENSI</div><div class="titik-dua">:</div><div class="value"></div><div class="unit">mmHg</div></div>
+                        <div class="form-group"><div class="label">SUHU</div><div class="titik-dua">:</div><div class="value"></div><div class="unit">&deg;C</div></div>
+                        <div class="form-group"><div class="label">NADI</div><div class="titik-dua">:</div><div class="value"></div><div class="unit">x/mnt</div></div>
+                        <div class="form-group"><div class="label">NAFAS</div><div class="titik-dua">:</div><div class="value"></div><div class="unit">x/mnt</div></div>
+                        <div class="form-group"><div class="label">GDS</div><div class="titik-dua">:</div><div class="value"></div><div class="unit">mg/dl</div></div>
+                    </div>
+                </div>
+                <div class="motto">Motto : PIAN SIGAR, BERKAH BAGI KAMI</div>
+            </div>
+            `;
+            document.write(kartuHtmlH1.repeat(jumlahKartuH1));
+        </script>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- HALAMAN 2: PEMERIKSAAN KESEHATAN & TARIF    -->
+    <!-- ========================================== -->
+    <div class="page-separator-title page-break">HALAMAN 2: LEMBAR PEMERIKSAAN KESEHATAN</div>
+    <div class="grid-container">
+        <script>
+            const jumlahKartuH2 = 8;
+            const kartuHtmlH2 = `
+            <div class="card-skrining">
+                <div>
+                    <div class="header-title">PEMERIKSAAN KESEHATAN</div>
+                    
+                    <!-- Data Identitas Halaman 2 -->
+                    <div class="form-group"><div class="label">NAMA</div><div class="titik-dua">:</div><div class="value"></div></div>
+                    <div class="form-group"><div class="label">NIK</div><div class="titik-dua">:</div><div class="value"></div></div>
+                    <div class="form-group"><div class="label">ALAMAT</div><div class="titik-dua">:</div><div class="value"></div></div>
+                    <div class="form-group"><div class="label">TGL KUNJ</div><div class="titik-dua">:</div><div class="value"></div></div>
+                    <div class="form-group"><div class="label">KEPERLUAN</div><div class="titik-dua">:</div><div class="value"></div></div>
+
+                    <!-- Pembungkus Data Fisik & Tabel Tarif -->
+                    <div class="h2-body-wrapper">
+                        <!-- Data Fisik (Kiri) -->
+                        <div class="sub-section-h2">
+                            <div class="form-group-h2"><div class="label">BERAT BADAN</div><div class="titik-dua">:</div><div class="value"></div></div>
+                            <div class="form-group-h2"><div class="label">TINGGI BADAN</div><div class="titik-dua">:</div><div class="value"></div></div>
+                            <div class="form-group-h2"><div class="label">LP</div><div class="titik-dua">:</div><div class="value"></div></div>
+                            <div class="form-group-h2"><div class="label">TENSI</div><div class="titik-dua">:</div><div class="value"></div></div>
+                            <div class="form-group-h2"><div class="label">SUHU</div><div class="titik-dua">:</div><div class="value"></div></div>
+                            <div class="form-group-h2"><div class="label">NADI</div><div class="titik-dua">:</div><div class="value"></div></div>
+                            <div class="form-group-h2"><div class="label">NAFAS</div><div class="titik-dua">:</div><div class="value"></div></div>
+                            <div class="form-group-h2"><div class="label">GDS</div><div class="titik-dua">:</div><div class="value"></div></div>
+                            <div class="form-group-h2"><div class="label">GOLDA</div><div class="titik-dua">:</div><div class="value"></div></div>
+                        </div>
+
+                        <!-- Tabel Tarif Pelayanan (Kanan) -->
+                        <table class="table-tarif">
+                            <thead>
+                                <tr>
+                                    <th style="width: 15%;">No</th>
+                                    <th>Jenis pelayanan</th>
+                                    <th style="width: 35%;">Tarif</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align:center;">1</td>
+                                    <td>Pemeriksaan</td>
+                                    <td class="text-right">Rp.10.000,-</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align:center;">2</td>
+                                    <td>Surat sehat</td>
+                                    <td class="text-right">Rp.10.000,-</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="font-weight:bold; text-align:right;">Total Pembayaran</td>
+                                    <td class="text-right" style="font-weight:bold;">Rp.20.000,-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="motto">Motto : PIAN SIGAR, BERKAH BAGI KAMI</div>
+            </div>
+            `;
+            document.write(kartuHtmlH2.repeat(jumlahKartuH2));
+        </script>
+    </div>
+
+</body>
+</html>
